@@ -2,16 +2,13 @@
 
 [![CI](https://github.com/ahmed-touseef/mini-isp/actions/workflows/ci.yml/badge.svg)](https://github.com/ahmed-touseef/mini-isp/actions/workflows/ci.yml)
 
-**Live dashboard:** [noc.touseefahmed.com](https://noc.touseefahmed.com), read only, updated every 10 seconds from the running lab.
-
-
-A service provider network built as code with [containerlab](https://containerlab.dev) and [FRRouting](https://frrouting.org), running on a Hetzner cloud server. Fifteen routers form a complete ISP: an IS-IS backbone with Segment Routing MPLS and BFD, iBGP with route reflectors, two transit providers, and peering at an internet exchange. The whole network is defined in text files, rebuilt with one command, and checked by automated test scripts.
+A service provider network built as code with [containerlab](https://containerlab.dev) and [FRRouting](https://frrouting.org), built and tested on a Hetzner cloud server. Fifteen routers form a complete ISP: an IS-IS backbone with Segment Routing MPLS and BFD, iBGP with route reflectors, two transit providers, and peering at an internet exchange. The whole network is defined in text files, rebuilt with one command, and checked by automated test scripts.
 
 ## Screenshots
 
-The live dashboard ([noc.touseefahmed.com](https://noc.touseefahmed.com)): health of the whole network at a glance, and traffic on every direction of the core ring.
+The Grafana dashboard: health of the whole network at a glance, and traffic on every direction of the core ring.
 
-![Mini ISP live dashboard: health and core ring traffic](docs/img/dashboard.png)
+![Mini ISP dashboard: health and core ring traffic](docs/img/dashboard.png)
 
 Traffic at the internet edge (transit providers and the exchange) and towards customers (fibre homes behind CGNAT and the WireGuard home).
 
@@ -162,7 +159,7 @@ The plan also caught a half finished change (only one end of the link edited) be
 ### Phase 7: telemetry with Prometheus and Grafana
 A small exporter ([`monitoring/exporter.py`](monitoring/exporter.py), a systemd service) polls the 11 routers every 10 seconds and publishes Prometheus metrics: traffic and link state per interface, BGP sessions and prefixes received per peer, IS-IS adjacencies, BFD sessions, CGNAT translations, DHCP leases and the WireGuard handshake. One collection cycle across all routers takes under a second. Prometheus scrapes it and evaluates five alert rules ([`monitoring/alerts.yml`](monitoring/alerts.yml)); Grafana shows a dashboard that is provisioned as code ([`monitoring/grafana/`](monitoring/grafana/)). Everything listens on localhost only.
 
-With 20 Mbit/s of demo traffic ([`traffic.sh`](traffic.sh)) the dashboard shows the network react live:
+With 20 Mbit/s of demo traffic ([`traffic.sh`](traffic.sh)) the dashboard showed the network react:
 
 | Event | What telemetry showed |
 |---|---|
@@ -171,7 +168,7 @@ With 20 Mbit/s of demo traffic ([`traffic.sh`](traffic.sh)) the dashboard shows 
 | BGP session br1 to Arelion shut down | alert "BGP session br1 to ARELION is down" fired after its 20 second window; customer traffic moved to Cogent |
 | Session restored | alert cleared by itself, traffic back on Arelion |
 
-A read only copy of the dashboard is published at [noc.touseefahmed.com](https://noc.touseefahmed.com) through Nginx, which exposes only the shared dashboard, its static files and its rate limited data API ([`monitoring/nginx-noc.conf`](monitoring/nginx-noc.conf)). The Grafana login and admin API are not reachable from outside.
+A read only copy of the dashboard can be published through Nginx, which exposes only the shared dashboard, its static files and its rate limited data API ([`monitoring/nginx-noc.conf`](monitoring/nginx-noc.conf)). The Grafana login and admin API are not reachable from outside.
 
 ### Failover results
 
@@ -227,7 +224,7 @@ The host kernel needs the mpls_router, mpls_iptunnel and sch_netem modules; setu
 - [x] Phase 4: SR-MPLS and BFD (silent failure 28.9 s to 0.34 s); TI-LFA measured and rejected on Linux
 - [x] Phase 5: BNG with DHCP, CGNAT, anycast DNS, a real home connected over WireGuard
 - [x] Phase 6: NetBox as source of truth, configs generated from it, plan and apply deploys, drift check, CI with GitHub Actions
-- [x] Phase 7: telemetry with Prometheus and Grafana, alert rules, public live dashboard
+- [x] Phase 7: telemetry with Prometheus and Grafana, alert rules, read only dashboard
 
 ## Author
 
